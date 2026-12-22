@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+@custom-variant claro (&:where(.claro, .claro *));
+
+/* Paleta da identidade L.A.
+   As cores que mudam com o tema são variáveis (definidas em :root e .claro).
+   "white" é usada para transparências (vidro, bordas): branca no escuro, tinta escura no claro.
+   Para branco de verdade (texto sobre gradiente), use "puro". */
+:root {
+  --fundo: #11101c;
+  --superficie: #1a1830;
+  --texto: #f1eff8;
+  --suave: #aaa6c3;
+  --tinta: #ffffff;
+  --grade: rgba(241, 239, 248, 0.04);
+  --orbita: rgba(241, 239, 248, 0.12);
+}
+
+.claro {
+  --fundo: #f6f4fb;
+  --superficie: #ffffff;
+  --texto: #17142a;
+  --suave: #565070;
+  --tinta: #1b1636;
+  --grade: rgba(23, 20, 42, 0.06);
+  --orbita: rgba(23, 20, 42, 0.18);
+}
+
+@theme inline {
+  --color-midnight: var(--fundo);
+  --color-midnight-2: var(--superficie);
+  --color-branco: var(--texto);
+  --color-suave: var(--suave);
+  --color-white: var(--tinta);
+  --color-puro: #ffffff;
+  --color-violeta: #5541e8;
+  --color-azul: #3478ff;
+  --color-rosa: #f04dad;
+  --color-vermelho: #f04458;
+  --font-titulo: var(--font-orbitron);
+  --font-display: var(--font-montserrat);
+  --font-sans: var(--font-montserrat);
+  --font-mono: var(--font-jetbrains);
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+html.claro {
+  color-scheme: light;
+}
+
+body {
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+/* Grade fina usada nos fundos */
+.grade {
+  background-image: linear-gradient(var(--grade) 1px, transparent 1px), linear-gradient(90deg, var(--grade) 1px, transparent 1px);
+}
+
+::selection {
+  background: var(--color-violeta);
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-rosa);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Gradiente da marca, usado em botões, bordas e detalhes */
+.gradiente-marca {
+  background-image: linear-gradient(110deg, #3478ff 0%, #5541e8 35%, #b44cf0 62%, #f04dad 85%, #f04458 100%);
+}
+
+/* Texto com gradiente e brilho neon (nome na Home) */
+.texto-neon {
+  background-image: linear-gradient(100deg, #5b8cff 0%, #8b6cff 35%, #d35cff 60%, #f04dad 80%, #f04458 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(139, 108, 255, 0.45)) drop-shadow(0 0 40px rgba(240, 77, 173, 0.25));
+}
+.claro .texto-neon {
+  filter: drop-shadow(0 6px 18px rgba(139, 108, 255, 0.25));
+}
+
+/* Textura digital sutil (granulado) */
+.ruido::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Animações de entrada e de rolagem (CSS) ----------
+   O conteúdo é sempre visível por padrão. O navegador só anima quando
+   tem suporte e quando a pessoa não pediu para reduzir movimento. */
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrada da Home: um elemento depois do outro (--atraso definido em cada item) */
+  .entrada {
+    animation: surgir 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--atraso, 0s);
+  }
+
+  /* Seções: aparecem conforme entram na tela */
+  @supports (animation-timeline: view()) {
+    .revelar {
+      animation: surgir linear both;
+      animation-timeline: view();
+      animation-range: entry var(--inicio, 0%) entry calc(var(--inicio, 0%) + 45%);
+    }
+  }
+}
+
+/* Janela de detalhes dos projetos */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.janela[open] {
+    animation: surgir 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.claro .ruido::after {
+  opacity: 0.035;
+}
+
+/* Durante a troca de tema, as transições ficam desligadas por um instante,
+   para todas as cores mudarem juntas (e nenhuma ficar presa no tom antigo). */
+.trocando-tema,
+.trocando-tema *,
+.trocando-tema *::before,
+.trocando-tema *::after {
+  transition: none !important;
+}
+
+/* Estrelas e faíscas que cintilam (só opacidade e escala: leve para o navegador) */
+@keyframes cintilar {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+@keyframes pulsar {
+  0%, 100% { opacity: 0.55; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .estrela-cintila { animation: cintilar 4s ease-in-out infinite; }
+  .faisca-cintila { animation: pulsar 3.2s ease-in-out infinite; }
+}
